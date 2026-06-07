@@ -1,0 +1,348 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:uuid/uuid.dart';
+import '../../database/database_helper.dart';
+import '../../models/model.dart';
+
+class ProductFormScreen extends StatefulWidget {
+  final Product? product;
+  const ProductFormScreen({super.key, this.product});
+
+  @override
+  State<ProductFormScreen> createState() => _ProductFormScreenState();
+}
+
+class _ProductFormScreenState extends State<ProductFormScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _db = DatabaseHelper();
+  final _uuid = const Uuid();
+  final ImagePicker _picker = ImagePicker();
+
+  late TextEditingController _nameCtrl;
+  late TextEditingController _skuCtrl;
+  late TextEditingController _categoryCtrl;
+  late TextEditingController _costCtrl;
+  late TextEditingController _priceCtrl;
+  late TextEditingController _stockCtrl;
+  late TextEditingController _thresholdCtrl;
+  late TextEditingController _descCtrl;
+
+  String? _imagePath;
+  bool _isSaving = false;
+
+  bool get isEditing => widget.product != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.product;
+    _nameCtrl = TextEditingController(text: p?.name ?? '');
+    _skuCtrl = TextEditingController(text: p?.sku ?? '');
+    _categoryCtrl = TextEditingController(text: p?.category ?? '');
+    _costCtrl = TextEditingController(text: p?.costPrice.toString() ?? '');
+    _priceCtrl = TextEditingController(text: p?.sellingPrice.toString() ?? '');
+    _stockCtrl = TextEditingController(text: p?.stock.toString() ?? '0');
+    _thresholdCtrl = TextEditingController(text: p?.lowStockThreshold.toString() ?? '5');
+    _descCtrl = TextEditingController(text: p?.description ?? '');
+    _imagePath = p?.imageUrl;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _skuCtrl.dispose();
+    _categoryCtrl.dispose();
+    _costCtrl.dispose();
+    _priceCtrl.dispose();
+    _stockCtrl.dispose();
+    _thresholdCtrl.dispose();
+    _descCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 800,
+        maxHeight: 800,
+      );
+      if (image != null) {
+        setState(() => _imagePath = image.path);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error picking image: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isSaving = true);
+
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+
+      final product = Product(
+        id: widget.product?.id ?? _uuid.v4(),
+        sku: _skuCtrl.text.trim(),
+        name: _nameCtrl.text.trim(),
+        category: _categoryCtrl.text.trim(),
+        costPrice: double.parse(_costCtrl.text),
+        sellingPrice: double.parse(_priceCtrl.text),
+        stock: int.parse(_stockCtrl.text),
+        lowStockThreshold: int.parse(_thresholdCtrl.text),
+        imageUrl: _imagePath,
+        description: _descCtrl.text.trim(),
+        isActive: true,
+        createdAt: widget.product?.createdAt ?? now,
+        updatedAt: now,
+      );
+
+      if (isEditing) {
+        await _db.updateProduct(product);
+      } else {
+        await _db.insertProduct(product);
+      }
+
+      if (mounted) {
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error saving product: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(isEditing ? 'Edit Product' : 'Add Product'),
+        backgroundColor: Colors.brown,
+        foregroundColor: Colors.white,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Image Picker
+              GestureDetector(
+                onTap: _pickImage,
+                child: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 60,
+                      backgroundColor: Colors.brown[100],
+                      backgroundImage: _getImageProvider(),
+                      child: _imagePath == null
+                          ? const Icon(Icons.shopping_bag, size: 50, color: Colors.brown)
+                          : null,
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.brown,
+                        child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _imagePath != null ? 'Tap to change image' : 'Tap to add image',
+                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+              ),
+              const SizedBox(height: 24),
+
+              // Product Name
+              TextFormField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Product Name *',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.shopping_bag),
+                ),
+                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              ),
+              const SizedBox(height: 16),
+
+              // SKU
+              TextFormField(
+                controller: _skuCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'SKU *',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.qr_code),
+                ),
+                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              ),
+              const SizedBox(height: 16),
+
+              // Category
+              TextFormField(
+                controller: _categoryCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Category *',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.category),
+                ),
+                validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+              ),
+              const SizedBox(height: 16),
+
+              // Cost Price & Selling Price
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _costCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Cost Price *',
+                        border: OutlineInputBorder(),
+                        prefixText: '\$ ',
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Required';
+                        if (double.tryParse(v) == null) return 'Invalid';
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _priceCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Selling Price *',
+                        border: OutlineInputBorder(),
+                        prefixText: '\$ ',
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Required';
+                        if (double.tryParse(v) == null) return 'Invalid';
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Stock & Low Stock Threshold
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _stockCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Stock',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.inventory),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Required';
+                        if (int.tryParse(v) == null) return 'Invalid';
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _thresholdCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Low Stock Alert',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.warning),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Required';
+                        if (int.tryParse(v) == null) return 'Invalid';
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Description
+              TextFormField(
+                controller: _descCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Description',
+                  border: OutlineInputBorder(),
+                  alignLabelWithHint: true,
+                ),
+                maxLines: 3,
+              ),
+              const SizedBox(height: 32),
+
+              // Save Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: _isSaving ? null : _save,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.save),
+                  label: Text(_isSaving ? 'Saving...' : 'Save Product'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.brown,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  ImageProvider _getImageProvider() {
+    if (_imagePath == null) return const AssetImage('assets/default_bag.png');
+
+    // Check if it's a local file or URL
+    if (_imagePath!.startsWith('http')) {
+      return NetworkImage(_imagePath!);
+    } else {
+      final file = File(_imagePath!);
+      if (file.existsSync()) {
+        return FileImage(file);
+      }
+      return const AssetImage('assets/default_bag.png');
+    }
+  }
+}
