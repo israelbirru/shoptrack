@@ -10,18 +10,32 @@ class AuthProvider extends ChangeNotifier {
 
   final DatabaseHelper _db = DatabaseHelper();
 
-  Future<bool> login(String email, String text) async {
-    final user = await _db.getUserByEmail(email.trim());
-    if (user != null && user.isActive) {
+  Future<String?> login(String username, String password) async {
+    if (username.isEmpty || password.isEmpty) {
+      return 'Please enter both username and password';
+    }
+
+    try {
+      final user = await _db.login(username, password);
+
+      if (user == null) {
+        return 'Invalid username or password';
+      }
+
+      if (!user.isActive) {
+        return 'Account is deactivated. Contact admin.';
+      }
+
       _currentUser = user;
       await _db.updateLastLogin(
         user.id,
         DateTime.now().millisecondsSinceEpoch ~/ 1000,
       );
       notifyListeners();
-      return true;
+      return null;
+    } catch (e) {
+      return 'Login failed: ${e.toString()}';
     }
-    return false;
   }
 
   void logout() {

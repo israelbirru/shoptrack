@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
+import '../common/guide_screen.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -11,11 +12,11 @@ class MoreScreen extends StatelessWidget {
       backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
         title: const Text(
-          'Settings',
+          'Settings & More',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        backgroundColor: const Color(0xFFFF6B35),
+        backgroundColor: const Color(0xFFFF6C37),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -40,7 +41,7 @@ class MoreScreen extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 35,
-                        backgroundColor: const Color(0xFFFF6B35),
+                        backgroundColor: const Color(0xFFFF6C37),
                         child: Text(
                           auth.currentUser?.fullName[0].toUpperCase() ?? '?',
                           style: const TextStyle(
@@ -64,7 +65,7 @@ class MoreScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              auth.currentUser?.email ?? '',
+                              '@${auth.currentUser?.username ?? ''}',
                               style: TextStyle(color: Colors.grey.shade600),
                             ),
                             const SizedBox(height: 8),
@@ -74,13 +75,13 @@ class MoreScreen extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFF6B35).withOpacity(0.1),
+                                color: const Color(0xFFFF6C37).withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
                                 auth.currentUser?.role.toUpperCase() ?? '',
                                 style: const TextStyle(
-                                  color: Color(0xFFFF6B35),
+                                  color: Color(0xFFFF6C37),
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -93,11 +94,17 @@ class MoreScreen extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 24),
-          _buildMenuItem(Icons.point_of_sale, 'New Sale', () {}),
-          _buildMenuItem(Icons.people, 'Manage Users', () {}),
-          _buildMenuItem(Icons.inventory, 'Stock Adjustments', () {}),
-          _buildMenuItem(Icons.analytics, 'Reports', () {}),
-          const SizedBox(height: 24),
+          _buildMenuItem(
+            Icons.menu_book_rounded,
+            'User Guide & Help',
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const GuideScreen()),
+              );
+            },
+          ),
+          const SizedBox(height: 4),
           _buildMenuItem(Icons.logout, 'Logout', () {
             showDialog(
               context: context,
@@ -153,7 +160,7 @@ class MoreScreen extends StatelessWidget {
       child: ListTile(
         leading: Icon(
           icon,
-          color: isDestructive ? Colors.red : const Color(0xFFFF6B35),
+          color: isDestructive ? Colors.red : const Color(0xFFFF6C37),
         ),
         title: Text(
           title,

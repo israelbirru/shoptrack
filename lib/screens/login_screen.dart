@@ -12,7 +12,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
@@ -34,7 +34,7 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _usernameController.dispose();
     _passwordController.dispose();
     _animationController.dispose();
     super.dispose();
@@ -45,7 +45,7 @@ class _LoginScreenState extends State<LoginScreen>
     setState(() => _isLoading = true);
 
     final error = await context.read<AuthProvider>().login(
-      _emailController.text.trim(),
+      _usernameController.text.trim(),
       _passwordController.text,
     );
 
@@ -58,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen>
               children: [
                 const Icon(Icons.error_outline, color: Colors.white),
                 const SizedBox(width: 12),
-                Expanded(child: Text(error as String)),
+                Expanded(child: Text(error)),
               ],
             ),
             backgroundColor: Colors.red.shade600,
@@ -81,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFFF6B35), Color(0xFFFF8C5A), Color(0xFFFFA87C)],
+            colors: [Color(0xFFFF6C37), Color(0xFFFF8C5A), Color(0xFFFFA87C)],
           ),
         ),
         child: SafeArea(
@@ -95,7 +95,6 @@ class _LoginScreenState extends State<LoginScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Logo with shadow
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
@@ -112,14 +111,12 @@ class _LoginScreenState extends State<LoginScreen>
                         child: const Icon(
                           Icons.shopping_bag,
                           size: 80,
-                          color: Color(0xFFFF6B35),
+                          color: Color(0xFFFF6C37),
                         ),
                       ),
                       const SizedBox(height: 32),
-
-                      // App Name
                       const Text(
-                        'BagTrack',
+                        'Sasha Bag Shop',
                         style: TextStyle(
                           fontSize: 42,
                           fontWeight: FontWeight.bold,
@@ -136,16 +133,13 @@ class _LoginScreenState extends State<LoginScreen>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Smart Inventory Management',
+                        'Shop Management System',
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.white.withOpacity(0.95),
-                          fontWeight: FontWeight.w300,
                         ),
                       ),
                       const SizedBox(height: 48),
-
-                      // Login Card
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -179,8 +173,6 @@ class _LoginScreenState extends State<LoginScreen>
                                 ),
                               ),
                               const SizedBox(height: 32),
-
-                              // Email Field
                               Container(
                                 decoration: BoxDecoration(
                                   color: Colors.grey.shade50,
@@ -189,19 +181,17 @@ class _LoginScreenState extends State<LoginScreen>
                                     BoxShadow(
                                       color: Colors.grey.withOpacity(0.1),
                                       blurRadius: 10,
-                                      offset: const Offset(0, 5),
                                     ),
                                   ],
                                 ),
                                 child: TextFormField(
-                                  controller: _emailController,
-                                  keyboardType: TextInputType.emailAddress,
+                                  controller: _usernameController,
                                   style: const TextStyle(fontSize: 16),
                                   decoration: InputDecoration(
-                                    hintText: 'Email Address',
+                                    hintText: 'Username',
                                     prefixIcon: const Icon(
-                                      Icons.email_outlined,
-                                      color: Color(0xFFFF6B35),
+                                      Icons.person_outline,
+                                      color: Color(0xFFFF6C37),
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(16),
@@ -214,18 +204,14 @@ class _LoginScreenState extends State<LoginScreen>
                                       vertical: 18,
                                     ),
                                   ),
-                                  validator: (v) {
-                                    if (v == null || v.trim().isEmpty)
-                                      return 'Email is required';
-                                    if (!v.contains('@'))
-                                      return 'Invalid email';
-                                    return null;
-                                  },
+                                  validator:
+                                      (v) =>
+                                          v == null || v.trim().isEmpty
+                                              ? 'Username is required'
+                                              : null,
                                 ),
                               ),
                               const SizedBox(height: 20),
-
-                              // Password Field
                               Container(
                                 decoration: BoxDecoration(
                                   color: Colors.grey.shade50,
@@ -234,7 +220,6 @@ class _LoginScreenState extends State<LoginScreen>
                                     BoxShadow(
                                       color: Colors.grey.withOpacity(0.1),
                                       blurRadius: 10,
-                                      offset: const Offset(0, 5),
                                     ),
                                   ],
                                 ),
@@ -246,7 +231,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     hintText: 'Password',
                                     prefixIcon: const Icon(
                                       Icons.lock_outlined,
-                                      color: Color(0xFFFF6B35),
+                                      color: Color(0xFFFF6C37),
                                     ),
                                     suffixIcon: IconButton(
                                       icon: Icon(
@@ -273,23 +258,21 @@ class _LoginScreenState extends State<LoginScreen>
                                       vertical: 18,
                                     ),
                                   ),
-                                  validator: (v) {
-                                    if (v == null || v.isEmpty)
-                                      return 'Password is required';
-                                    return null;
-                                  },
+                                  validator:
+                                      (v) =>
+                                          v == null || v.isEmpty
+                                              ? 'Password is required'
+                                              : null,
                                 ),
                               ),
                               const SizedBox(height: 32),
-
-                              // Login Button
                               Container(
                                 width: double.infinity,
                                 height: 56,
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFFFF6B35),
+                                      Color(0xFFFF6C37),
                                       Color(0xFFFF8C5A),
                                     ],
                                   ),
@@ -297,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen>
                                   boxShadow: [
                                     BoxShadow(
                                       color: const Color(
-                                        0xFFFF6B35,
+                                        0xFFFF6C37,
                                       ).withOpacity(0.4),
                                       blurRadius: 20,
                                       offset: const Offset(0, 10),
@@ -350,8 +333,6 @@ class _LoginScreenState extends State<LoginScreen>
                         ),
                       ),
                       const SizedBox(height: 24),
-
-                      // Demo Credentials
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
@@ -361,9 +342,9 @@ class _LoginScreenState extends State<LoginScreen>
                             color: Colors.white.withOpacity(0.3),
                           ),
                         ),
-                        child: Column(
+                        child: const Column(
                           children: [
-                            const Row(
+                            Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
@@ -382,19 +363,21 @@ class _LoginScreenState extends State<LoginScreen>
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 16),
-                            _buildDemoCredential(
-                              Icons.admin_panel_settings,
-                              'Owner',
-                              'owner@bagtrack.com',
-                              'admin123',
+                            SizedBox(height: 12),
+                            Text(
+                              'Owner: admin / admin123',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
                             ),
-                            const SizedBox(height: 8),
-                            _buildDemoCredential(
-                              Icons.person,
-                              'Seller',
-                              'mike@bagtrack.com',
-                              'seller123',
+                            SizedBox(height: 4),
+                            Text(
+                              'Seller: tariku / seller123',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
                             ),
                           ],
                         ),
@@ -406,46 +389,6 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildDemoCredential(
-    IconData icon,
-    String role,
-    String email,
-    String password,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.white, size: 24),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  role,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                Text(
-                  '$email / $password',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

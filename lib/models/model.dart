@@ -3,22 +3,22 @@
 // ============================================
 class User {
   final String id;
-  final String email;
+  final String username;
   final String fullName;
-  final String role;
+  final String role; // 'owner' or 'seller'
   final String phone;
-  final String password; // ADDED
+  final String password;
   final bool isActive;
   final int createdAt;
   final int? lastLogin;
 
   User({
     required this.id,
-    required this.email,
+    required this.username,
     required this.fullName,
     required this.role,
     required this.phone,
-    required this.password, // ADDED
+    required this.password,
     required this.isActive,
     required this.createdAt,
     this.lastLogin,
@@ -27,11 +27,11 @@ class User {
   factory User.fromMap(Map<String, dynamic> map) {
     return User(
       id: map['id'],
-      email: map['email'],
+      username: map['username'] ?? map['email'] ?? '',
       fullName: map['full_name'],
       role: map['role'],
       phone: map['phone'] ?? '',
-      password: map['password'] ?? '', // ADDED
+      password: map['password'] ?? '',
       isActive: map['is_active'] == 1,
       createdAt: map['created_at'],
       lastLogin: map['last_login'],
@@ -41,11 +41,11 @@ class User {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'email': email,
+      'username': username,
       'full_name': fullName,
       'role': role,
       'phone': phone,
-      'password': password, // ADDED
+      'password': password,
       'is_active': isActive ? 1 : 0,
       'created_at': createdAt,
       'last_login': lastLogin,

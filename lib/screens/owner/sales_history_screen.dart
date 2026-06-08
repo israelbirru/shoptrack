@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../database/database_helper.dart';
-import '../../models/model.dart';
 
 class SalesHistoryScreen extends StatefulWidget {
   const SalesHistoryScreen({super.key});
@@ -11,6 +10,19 @@ class SalesHistoryScreen extends StatefulWidget {
 
 class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
   final DatabaseHelper _db = DatabaseHelper();
+  late Future<List<Map<String, dynamic>>> _salesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshSales();
+  }
+
+  void _refreshSales() {
+    setState(() {
+      _salesFuture = _db.getSalesWithDetails();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,24 +34,22 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        backgroundColor: const Color(0xFFFF6B35),
+        backgroundColor: const Color(0xFFFF6C37),
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              // TODO: Navigate to POS
-            },
+            icon: const Icon(Icons.refresh),
+            onPressed: _refreshSales,
           ),
         ],
       ),
-      body: FutureBuilder<List<Sale>>(
-        future: _db.getAllSales(),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _salesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFFFF6B35)),
+              child: CircularProgressIndicator(color: Color(0xFFFF6C37)),
             );
           }
 
@@ -60,11 +70,6 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                     'No sales yet',
                     style: TextStyle(fontSize: 20, color: Colors.grey.shade500),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Start selling to see history',
-                    style: TextStyle(color: Colors.grey.shade400),
-                  ),
                 ],
               ),
             );
@@ -75,6 +80,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
             itemCount: sales.length,
             itemBuilder: (context, index) {
               final sale = sales[index];
+              final date = DateTime.fromMillisecondsSinceEpoch(
+                (sale['created_at'] as int) * 1000,
+              );
+
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
@@ -88,76 +97,87 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                     ),
                   ],
                 ),
-                child: Row(
+                child: Column(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFF6B35).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: const Icon(
-                        Icons.receipt,
-                        color: Color(0xFFFF6B35),
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            sale.transactionId,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            sale.customerName ?? 'Walk-in Customer',
-                            style: TextStyle(color: Colors.grey.shade600),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    Row(
                       children: [
-                        Text(
-                          '\$${sale.totalAmount.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: Color(0xFFFF6B35),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFF6C37).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Icon(
+                            Icons.receipt,
+                            color: Color(0xFFFF6C37),
+                            size: 28,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                sale['transaction_id'] ?? '',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute.toString().padLeft(2, '0')}',
+                                style: TextStyle(
+                                  color: Colors.grey.shade600,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
-                          decoration: BoxDecoration(
-                            color:
-                                sale.paymentMethod == 'cash'
-                                    ? Colors.green.shade50
-                                    : Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(8),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              'Br ${(sale['total_amount'] as num).toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                                color: Color(0xFFFF6C37),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            _buildPaymentChip(sale['payment_method'] ?? ''),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.person,
+                          size: 16,
+                          color: Colors.grey.shade500,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          sale['seller_name'] ?? 'Unknown',
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 13,
                           ),
-                          child: Text(
-                            sale.paymentMethod.toUpperCase(),
+                        ),
+                        const Spacer(),
+                        if (sale['customer_name'] != null)
+                          Text(
+                            'Customer: ${sale['customer_name']}',
                             style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color:
-                                  sale.paymentMethod == 'cash'
-                                      ? Colors.green
-                                      : Colors.blue,
+                              color: Colors.grey.shade600,
+                              fontSize: 13,
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ],
@@ -166,6 +186,39 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
             },
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildPaymentChip(String method) {
+    Color color;
+    switch (method) {
+      case 'TeleBirr':
+        color = Colors.blue;
+        break;
+      case 'CBE':
+        color = Colors.indigo;
+        break;
+      case 'Abyssinia Bank':
+        color = Colors.purple;
+        break;
+      default:
+        color = Colors.green;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        method,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
       ),
     );
   }

@@ -25,10 +25,11 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS users (
         id TEXT PRIMARY KEY,
-        email TEXT NOT NULL UNIQUE,
+        username TEXT NOT NULL UNIQUE,
         full_name TEXT NOT NULL,
         role TEXT NOT NULL,
         phone TEXT,
+        password TEXT NOT NULL,
         is_active INTEGER NOT NULL DEFAULT 1,
         created_at INTEGER NOT NULL,
         last_login INTEGER
@@ -98,12 +99,12 @@ class DatabaseHelper {
   }
 
   // ============ USER OPERATIONS ============
-  Future<User?> getUserByEmail(String email) async {
+  Future<User?> login(String username, String password) async {
     final db = await database;
     final maps = await db.query(
       'users',
-      where: 'email = ?',
-      whereArgs: [email],
+      where: 'username = ? AND password = ? AND is_active = 1',
+      whereArgs: [username.trim(), password],
     );
     if (maps.isEmpty) return null;
     return User.fromMap(maps.first);
@@ -119,18 +120,41 @@ class DatabaseHelper {
     );
   }
 
+  Future<List<User>> getAllUsers() async {
+    final db = await database;
+    final maps = await db.query('users', orderBy: 'created_at DESC');
+    return maps.map((m) => User.fromMap(m)).toList();
+  }
+
+  Future<void> insertUser(User user) async {
+    final db = await database;
+    await db.insert(
+      'users',
+      user.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> updateUser(User user) async {
+    final db = await database;
+    await db.update(
+      'users',
+      user.toMap(),
+      where: 'id = ?',
+      whereArgs: [user.id],
+    );
+  }
+
+  Future<void> deleteUser(String id) async {
+    final db = await database;
+    await db.delete('users', where: 'id = ?', whereArgs: [id]);
+  }
+
   // ============ PRODUCT OPERATIONS ============
   Future<List<Product>> getAllProducts() async {
     final db = await database;
     final maps = await db.query('products', orderBy: 'created_at DESC');
     return maps.map((m) => Product.fromMap(m)).toList();
-  }
-
-  Future<Product?> getProductById(String id) async {
-    final db = await database;
-    final maps = await db.query('products', where: 'id = ?', whereArgs: [id]);
-    if (maps.isEmpty) return null;
-    return Product.fromMap(maps.first);
   }
 
   Future<void> insertProduct(Product product) async {
@@ -164,6 +188,16 @@ class DatabaseHelper {
     return maps.map((m) => Sale.fromMap(m)).toList();
   }
 
+  Future<List<Map<String, dynamic>>> getSalesWithDetails() async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT s.*, u.full_name as seller_name
+      FROM sales s
+      LEFT JOIN users u ON s.salesperson_id = u.id
+      ORDER BY s.created_at DESC
+    ''');
+  }
+
   Future<List<SaleItem>> getSaleItems(String saleId) async {
     final db = await database;
     final maps = await db.query(
@@ -174,14 +208,19 @@ class DatabaseHelper {
     return maps.map((m) => SaleItem.fromMap(m)).toList();
   }
 
-  Future<void> insertFullSale(Sale sale, List<SaleItem> items) async {
+  Future<List<Map<String, dynamic>>> getSaleItemsWithProduct(
+    String saleId,
+  ) async {
     final db = await database;
-    await db.transaction((txn) async {
-      await txn.insert('sales', sale.toMap());
-      for (final item in items) {
-        await txn.insert('sale_items', item.toMap());
-      }
-    });
+    return await db.rawQuery(
+      '''
+      SELECT si.*, p.name as product_name, p.sku
+      FROM sale_items si
+      LEFT JOIN products p ON si.product_id = p.id
+      WHERE si.sale_id = ?
+    ''',
+      [saleId],
+    );
   }
 
   // ============ STOCK ADJUSTMENT OPERATIONS ============
@@ -215,5 +254,36 @@ class DatabaseHelper {
       ORDER BY category
     ''');
     return {'categoryStats': results};
+  }
+
+  Future<Map<String, dynamic>> getSalesStats() async {
+    final db = await database;
+    final todayStart =
+        DateTime(
+          DateTime.now().year,
+          DateTime.now().month,
+          DateTime.now().day,
+        ).millisecondsSinceEpoch ~/
+        1000;
+
+    final todaySales = await db.rawQuery(
+      'SELECT SUM(total_amount) as total FROM sales WHERE created_at >= ?',
+      [todayStart],
+    );
+
+    final totalProducts = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM products',
+    );
+    final totalUsers = await db.rawQuery('SELECT COUNT(*) as count FROM users');
+    final lowStock = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM products WHERE stock > 0 AND stock <= low_stock_threshold',
+    );
+
+    return {
+      'todaySales': todaySales.first['total'] ?? 0,
+      'totalProducts': totalProducts.first['count'] ?? 0,
+      'totalUsers': totalUsers.first['count'] ?? 0,
+      'lowStockCount': lowStock.first['count'] ?? 0,
+    };
   }
 }

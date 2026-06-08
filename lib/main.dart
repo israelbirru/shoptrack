@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shoptrack/screens/seller_home.dart';
 import 'database/database_helper.dart';
 import 'providers/auth_provider.dart';
 import 'screens/login_screen.dart';
 import 'screens/owner/owner_home.dart';
+import 'screens/seller/seller_home.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,24 +22,26 @@ Future<void> _seedDatabase() async {
   if ((userCount.first['count'] as int) == 0) {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
+    // Create Owner
     await database.insert('users', {
       'id': 'user_001',
-      'email': 'owner@bagtrack.com',
+      'username': 'admin',
       'full_name': 'Sarah Johnson',
       'role': 'owner',
-      'phone': '1234567890',
+      'phone': '0911223344',
       'password': 'admin123',
       'is_active': 1,
       'created_at': now,
       'last_login': now,
     });
 
+    // Create Sample Sellers
     await database.insert('users', {
       'id': 'user_002',
-      'email': 'mike@bagtrack.com',
-      'full_name': 'Mike Chen',
-      'role': 'salesperson',
-      'phone': '1234567891',
+      'username': 'tariku',
+      'full_name': 'Tariku Alemu',
+      'role': 'seller',
+      'phone': '0912345678',
       'password': 'seller123',
       'is_active': 1,
       'created_at': now,
@@ -48,24 +50,25 @@ Future<void> _seedDatabase() async {
 
     await database.insert('users', {
       'id': 'user_003',
-      'email': 'lisa@bagtrack.com',
-      'full_name': 'Lisa Rodriguez',
-      'role': 'salesperson',
-      'phone': '1234567892',
+      'username': 'hiwot',
+      'full_name': 'Hiwot Tadesse',
+      'role': 'seller',
+      'phone': '0923456789',
       'password': 'seller123',
       'is_active': 1,
       'created_at': now,
       'last_login': now,
     });
 
+    // Insert Products
     final products = [
       {
         'id': 'prod_001',
         'sku': 'BAG-LT-001',
         'name': 'Leather Tote - Black',
         'category': 'Tote',
-        'cost_price': 45,
-        'selling_price': 89,
+        'cost_price': 4500,
+        'selling_price': 8900,
         'stock': 12,
         'low_stock_threshold': 5,
         'image_url':
@@ -77,8 +80,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-LT-002',
         'name': 'Leather Tote - Tan',
         'category': 'Tote',
-        'cost_price': 45,
-        'selling_price': 89,
+        'cost_price': 4500,
+        'selling_price': 8900,
         'stock': 3,
         'low_stock_threshold': 5,
         'image_url':
@@ -90,8 +93,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-CB-001',
         'name': 'Canvas Backpack - Navy',
         'category': 'Backpack',
-        'cost_price': 18,
-        'selling_price': 39,
+        'cost_price': 1800,
+        'selling_price': 3900,
         'stock': 25,
         'low_stock_threshold': 5,
         'image_url':
@@ -103,8 +106,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-CB-002',
         'name': 'Canvas Backpack - Olive',
         'category': 'Backpack',
-        'cost_price': 18,
-        'selling_price': 39,
+        'cost_price': 1800,
+        'selling_price': 3900,
         'stock': 7,
         'low_stock_threshold': 5,
         'image_url':
@@ -116,8 +119,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-MB-001',
         'name': 'Messenger Bag - Brown',
         'category': 'Messenger',
-        'cost_price': 28,
-        'selling_price': 59,
+        'cost_price': 2800,
+        'selling_price': 5900,
         'stock': 0,
         'low_stock_threshold': 5,
         'image_url':
@@ -129,8 +132,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-MB-002',
         'name': 'Messenger Bag - Black',
         'category': 'Messenger',
-        'cost_price': 28,
-        'selling_price': 59,
+        'cost_price': 2800,
+        'selling_price': 5900,
         'stock': 2,
         'low_stock_threshold': 5,
         'image_url':
@@ -142,8 +145,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-CT-001',
         'name': 'Crossbody - Mint',
         'category': 'Crossbody',
-        'cost_price': 12,
-        'selling_price': 29,
+        'cost_price': 1200,
+        'selling_price': 2900,
         'stock': 18,
         'low_stock_threshold': 5,
         'image_url':
@@ -155,8 +158,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-CT-002',
         'name': 'Crossbody - Blush',
         'category': 'Crossbody',
-        'cost_price': 12,
-        'selling_price': 29,
+        'cost_price': 1200,
+        'selling_price': 2900,
         'stock': 4,
         'low_stock_threshold': 5,
         'image_url':
@@ -168,8 +171,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-WL-001',
         'name': 'Weekender Duffel - Charcoal',
         'category': 'Duffel',
-        'cost_price': 35,
-        'selling_price': 75,
+        'cost_price': 3500,
+        'selling_price': 7500,
         'stock': 9,
         'low_stock_threshold': 3,
         'image_url':
@@ -181,8 +184,8 @@ Future<void> _seedDatabase() async {
         'sku': 'BAG-CL-001',
         'name': 'Clutch - Gold',
         'category': 'Clutch',
-        'cost_price': 15,
-        'selling_price': 34,
+        'cost_price': 1500,
+        'selling_price': 3400,
         'stock': 6,
         'low_stock_threshold': 3,
         'image_url':
@@ -210,17 +213,16 @@ class BagTrackApp extends StatelessWidget {
     return MultiProvider(
       providers: [ChangeNotifierProvider(create: (_) => AuthProvider())],
       child: MaterialApp(
-        title: 'BagTrack',
+        title: 'Sasha Bag Shop',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          primaryColor: const Color(0xFFFF6B35),
+          primaryColor: const Color(0xFFFF6C37),
           colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFFFF6B35),
-            primary: const Color(0xFFFF6B35),
+            seedColor: const Color(0xFFFF6C37),
+            primary: const Color(0xFFFF6C37),
             secondary: const Color(0xFFFF8C5A),
           ),
           useMaterial3: true,
-          fontFamily: 'Poppins',
         ),
         home: Consumer<AuthProvider>(
           builder: (context, auth, _) {

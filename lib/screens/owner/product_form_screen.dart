@@ -69,7 +69,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             child: Wrap(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.camera, color: Color(0xFFFF6B35)),
+                  leading: const Icon(Icons.camera, color: Color(0xFFFF6C37)),
                   title: const Text('Take Photo'),
                   onTap: () async {
                     Navigator.pop(ctx);
@@ -82,7 +82,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 ListTile(
                   leading: const Icon(
                     Icons.photo_library,
-                    color: Color(0xFFFF6B35),
+                    color: Color(0xFFFF6C37),
                   ),
                   title: const Text('Choose from Gallery'),
                   onTap: () async {
@@ -157,7 +157,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           isEditing ? 'Edit Product' : 'Add Product',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: const Color(0xFFFF6B35),
+        backgroundColor: const Color(0xFFFF6C37),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -176,7 +176,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFF6B35), Color(0xFFFF8C5A)],
+                      colors: [Color(0xFFFF6C37), Color(0xFFFF8C5A)],
                     ),
                     image:
                         _imagePath != null
@@ -216,7 +216,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                                   child: IconButton(
                                     icon: const Icon(
                                       Icons.edit,
-                                      color: Color(0xFFFF6B35),
+                                      color: Color(0xFFFF6C37),
                                     ),
                                     onPressed: _pickImage,
                                   ),
@@ -292,7 +292,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 child: ElevatedButton(
                   onPressed: _isSaving ? null : _save,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF6B35),
+                    backgroundColor: const Color(0xFFFF6C37),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -339,7 +339,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         maxLines: maxLines,
         decoration: InputDecoration(
           labelText: label,
-          prefixIcon: Icon(icon, color: const Color(0xFFFF6B35)),
+          prefixIcon: Icon(icon, color: const Color(0xFFFF6C37)),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide.none,

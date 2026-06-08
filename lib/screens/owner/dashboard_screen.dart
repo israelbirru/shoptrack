@@ -16,7 +16,7 @@ class DashboardScreen extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        backgroundColor: const Color(0xFFFF6B35),
+        backgroundColor: const Color(0xFFFF6C37),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -25,7 +25,7 @@ class DashboardScreen extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFFFF6B35)),
+              child: CircularProgressIndicator(color: Color(0xFFFF6C37)),
             );
           }
 
@@ -33,12 +33,11 @@ class DashboardScreen extends StatelessWidget {
               (snapshot.data?['categoryStats'] as List<dynamic>?) ?? [];
 
           return RefreshIndicator(
-            color: const Color(0xFFFF6B35),
+            color: const Color(0xFFFF6C37),
             onRefresh: () async => await db.getInventorySummary(),
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                // Summary Cards
                 Row(
                   children: [
                     Expanded(
@@ -46,7 +45,7 @@ class DashboardScreen extends StatelessWidget {
                         'Total Products',
                         '10',
                         Icons.inventory_2,
-                        const Color(0xFFFF6B35),
+                        const Color(0xFFFF6C37),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -158,23 +157,13 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              _buildStatBar(
-                'Total',
-                total,
-                total > 0 ? total : 1,
-                const Color(0xFFFF6B35),
-              ),
+              _buildStat('Total', total, const Color(0xFFFF6C37)),
               const SizedBox(width: 8),
-              _buildStatBar(
-                'In Stock',
-                inStock,
-                total > 0 ? total : 1,
-                Colors.green,
-              ),
+              _buildStat('In Stock', inStock, Colors.green),
               const SizedBox(width: 8),
-              _buildStatBar('Low', low, total > 0 ? total : 1, Colors.orange),
+              _buildStat('Low', low, Colors.orange),
               const SizedBox(width: 8),
-              _buildStatBar('Out', out, total > 0 ? total : 1, Colors.red),
+              _buildStat('Out', out, Colors.red),
             ],
           ),
         ],
@@ -182,7 +171,7 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatBar(String label, int value, int total, Color color) {
+  Widget _buildStat(String label, int value, Color color) {
     return Expanded(
       child: Column(
         children: [
@@ -192,23 +181,6 @@ class DashboardScreen extends StatelessWidget {
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: color,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Container(
-            height: 4,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: FractionallySizedBox(
-              widthFactor: total > 0 ? value / total : 0,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
             ),
           ),
           const SizedBox(height: 4),
